@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a080239
 import Mathlib
 
+-- Use the Fibonacci addition formula once for all four residue classes.
 open OMA.S_oeis_a080239 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a080239.main := by
   have st (N : ℕ) : a (N+4) = a N + Nat.fib (N+4) := by
@@ -14,17 +15,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080239.main := by
     induction m with
     | zero => decide
     | succ m ih =>
-      have t0 : a (4*m+4) = a (4*m) +
-          Nat.fib (2*m+1+1) * (2*Nat.fib (2*m+1) + Nat.fib (2*m+1+1)) := by
-        rw [st, show 4*m+4 = 2*(2*m+1)+2 by ring, Nat.fib_two_mul_add_two]
-      have t1 : a (4*m+1+4) = a (4*m+1) + (Nat.fib (2*m+2+1)^2 + Nat.fib (2*m+2)^2) := by
-        rw [st, show 4*m+1+4 = 2*(2*m+2)+1 by ring, Nat.fib_two_mul_add_one]
-      have t2 : a (4*m+2+4) = a (4*m+2) +
-          Nat.fib (2*m+2+1) * (2*Nat.fib (2*m+2) + Nat.fib (2*m+2+1)) := by
-        rw [st, show 4*m+2+4 = 2*(2*m+2)+2 by ring, Nat.fib_two_mul_add_two]
-      have t3 : a (4*m+3+4) = a (4*m+3) + (Nat.fib (2*m+3+1)^2 + Nat.fib (2*m+3)^2) := by
-        rw [st, show 4*m+3+4 = 2*(2*m+3)+1 by ring, Nat.fib_two_mul_add_one]
-      simp only [mul_add, mul_one, add_assoc, Nat.reduceAdd, Nat.fib_add_two]
+      -- Split the Fibonacci index in the same way for all four residues.
+      have step (r : ℕ) : a (4*m+r+4) = a (4*m+r) +
+          (2*m+1).fib * (2*m+r+2).fib + (2*m+2).fib * (2*m+r+3).fib := by
+        rw [st, show 4*m+r+4 = (2*m+1) + (2*m+r+2) + 1 by omega, Nat.fib_add]
+        simp only [add_assoc, Nat.reduceAdd]
+      have t0 := step 0
+      have t1 := step 1
+      have t2 := step 2
+      have t3 := step 3
+      simp only [mul_add, mul_one, add_zero, add_assoc, Nat.reduceAdd, Nat.fib_add_two]
         at t0 t1 t2 t3 ih ⊢
       obtain ⟨h0, h1, h2, h3⟩ := ih
       refine ⟨by linarith, by linarith, by linarith, by linarith⟩
